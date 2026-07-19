@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FigureFirst Physics</title><link rel="stylesheet" href="/styles.css"><style>.batchnav{display:flex;align-items:center;gap:8px;margin-top:10px}.batchnav button{border:1px solid #d9e2ec;background:#fff;border-radius:7px;padding:4px 10px}.batchnav span{font-size:12px;font-weight:700}</style></head>
+<body>
+<header><div class="brand"><span class="mark">F₁</span><div><h1>FigureFirst Physics</h1><p>Human-authored goals. AI-assisted construction. Instructor-verified assessment.</p></div></div><div id="status" class="status">Checking…</div></header>
+<main>
+  <aside class="panel controls">
+    <div class="eyebrow">ASSESSMENT INTENT</div>
+    <label>Generation mode<select id="mode"><option value="demo">Demo mode — no key required</option><option value="api">GPT-5.6 — Responses API</option></select></label>
+    <label>Mechanics template<select id="topic"><option value="mixed">Mixed 25-question exam</option><option value="constant_velocity">Position–time graph</option><option value="newton_second">Newton’s second law</option><option value="horizontal_launch">Horizontal launch</option><option value="inelastic_collision">Inelastic collision</option></select></label>
+    <label>Learning objective<textarea id="objective">Determine average velocity from the slope of a position–time graph.</textarea></label>
+    <label>Student level<select id="level"><option>Introductory, non-science majors</option><option>College algebra-based physics</option></select></label>
+    <div class="twocol"><label>Questions<input id="count" type="number" min="1" max="25" value="25"></label><label>Choices<input value="4" disabled></label></div>
+    <label class="check"><input id="minimal" type="checkbox" checked> Minimal textual load</label>
+    <label class="check"><input id="units" type="checkbox" checked> Units in every calculation</label>
+    <button id="generate" class="primary">Generate 25-question exam</button>
+    <button id="download" class="secondary" disabled>Download Brightspace bundle (.zip)</button>
+    <button id="seed" class="secondary">Seed a defect for audit demo</button>
+    <button id="print" class="ghost">Print / Save PDF</button>
+  </aside>
+  <section class="workspace">
+    <div class="hero"><div><div class="eyebrow">VERIFIED PACKAGE</div><h2 id="projectTitle">Ready to generate</h2><p id="concept">Choose the instructor constraints, then create a coordinated package.</p><div id="batchnav" class="batchnav" hidden><button id="prev">←</button><span id="position"></span><button id="next">→</button></div></div><div id="score" class="score"><b>—</b><span>checks passed</span></div></div>
+    <nav class="tabs"><button class="active" data-tab="figure">Figure Sheet</button><button data-tab="lms">LMS Item</button><button data-tab="key">Instructor Key</button><button data-tab="verify">Verification</button></nav>
+    <div id="figure" class="tab active"><div class="paper"><div class="paperhead"><b>STUDENT FIGURE SHEET</b><span id="figureId">Figure 1</span></div><div id="diagram" class="diagram placeholder">Your generated physics diagram will appear here.</div><div class="caption" id="caption"></div></div></div>
+    <div id="lms" class="tab"><article class="card"><div class="badge">BRIGHTSPACE-READY ITEM</div><h3 id="question"></h3><ol id="choices" type="A"></ol><button class="copy" data-copy="lms">Copy item text</button></article></div>
+    <div id="key" class="tab"><article class="card"><div class="badge">INSTRUCTOR KEY</div><h3 id="keyTitle"></h3><p id="answer"></p><div id="solution" class="solution"></div><p><b>Target misconception:</b> <span id="misconception"></span></p><button class="copy" data-copy="key">Copy key</button></article></div>
+    <div id="verify" class="tab"><div id="checks" class="checks"></div><div class="trace"><b>Decision trace</b><pre id="trace">No generation yet.</pre></div></div>
+  </section>
+</main>
+<footer>Prototype v0.2 • 25-question Brightspace export • OpenAI Build Week 2026</footer>
+<script type="module" src="/app.js"></script>
+</body></html>
