@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: FigureFirst Physics
+message: "If you use this software, please cite it using the metadata in this file."
+type: software
+authors:
+  - family-names: Znamenskiy
+    given-names: Vasiliy S.
+    orcid: "https://orcid.org/0000-0002-3428-7180"
+repository-code: "https://github.com/znamenski/figurefirst-physics"
+url: "https://github.com/znamenski/figurefirst-physics"
+version: 0.2.0
+date-released: 2026-07-20
+license: MIT
+keywords:
+  - physics education
+  - assessment design
+  - generative AI
+  - human-in-the-loop verification
+  - Brightspace

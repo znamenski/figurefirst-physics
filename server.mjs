@@ -12,6 +12,7 @@ for (const line of envText.split(/\r?\n/)) {
 
 const PORT = Number(process.env.PORT || 4173);
 const MODEL = process.env.OPENAI_MODEL || "gpt-5.6";
+const VERSION = "0.2.0";
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml" };
 
 const schema = {
@@ -72,6 +73,67 @@ function demoProblem(topic = "constant_velocity", variant = 0) {
 function expectedValue(p){const x=p.parameters;if(p.template==="constant_velocity"||p.template==="newton_second")return(x.b-x.c)/x.a;if(p.template==="horizontal_launch")return x.a*Math.sqrt(2*x.b/x.c);return x.a*x.b/(x.a+x.c);}
 function makeChoices(answer,unit,candidates){const values=[answer,...candidates].filter(v=>Number.isFinite(v)&&v>=0);let k=1;while(new Set(values).size<4)values.push(answer+(++k));const unique=[...new Set(values)].slice(0,4),shift=Math.abs(Math.round(answer))%4;return[...unique.slice(shift),...unique.slice(0,shift)].map(v=>`${v} ${unit}`);}
 
+function numericChoice(value){
+  const match=String(value??"").match(/-?\d+(?:\.\d+)?/);
+  return match?Number(match[0]):NaN;
+}
+
+function validateProblem(problem){
+  const issues=[];
+  if(!problem||typeof problem!=="object") return {ok:false,issues:["Problem is not an object."],expected:NaN};
+  for(const field of ["id","template","title","prompt","concept","solution","misconception"]){
+    if(!String(problem[field]??"").trim()) issues.push(`Missing required field: ${field}.`);
+  }
+  const supported=["constant_velocity","newton_second","horizontal_launch","inelastic_collision"];
+  if(!supported.includes(problem.template)) issues.push(`Unsupported template: ${problem.template}.`);
+  const x=problem.parameters;
+  if(!x||typeof x!=="object") issues.push("Missing parameters object.");
+  else {
+    for(const field of ["a","b","c"]){if(!Number.isFinite(x[field])) issues.push(`Parameter ${field} must be finite.`);}
+    for(const field of ["unitA","unitB","answerUnit"]){if(!String(x[field]??"").trim()) issues.push(`Missing parameter unit: ${field}.`);}
+    if(Number.isFinite(x.a)&&x.a<=0) issues.push("Parameter a must be positive.");
+    if(problem.template==="constant_velocity"&&Number.isFinite(x.b)&&Number.isFinite(x.c)&&x.b===x.c) issues.push("Constant-velocity displacement must be nonzero.");
+    if(problem.template==="newton_second"&&Number.isFinite(x.c)&&x.c!==0) issues.push("The current Newton's-second-law diagram supports negligible friction only; parameter c must be 0.");
+    if(problem.template==="horizontal_launch"&&((Number.isFinite(x.b)&&x.b<=0)||(Number.isFinite(x.c)&&x.c<=0))) issues.push("Horizontal-launch height and g must be positive.");
+    if(problem.template==="inelastic_collision"&&Number.isFinite(x.c)&&x.c<=0) issues.push("Stationary-cart mass must be positive.");
+  }
+  if(!Array.isArray(problem.choices)||problem.choices.length!==4) issues.push("Exactly four choices are required.");
+  else {
+    if(new Set(problem.choices.map(String)).size!==4) issues.push("All four choices must be distinct.");
+    if(!Number.isInteger(problem.correctIndex)||problem.correctIndex<0||problem.correctIndex>3) issues.push("correctIndex must be an integer from 0 to 3.");
+  }
+  let expected=NaN;
+  if(!issues.some(issue=>issue.startsWith("Unsupported template")||issue==="Missing parameters object.")){
+    expected=expectedValue(problem);
+    if(!Number.isFinite(expected)) issues.push("The deterministic solution is not finite.");
+    if(expected<0) issues.push("The current templates require a nonnegative answer.");
+  }
+  if(Array.isArray(problem.choices)&&problem.choices.length===4&&Number.isFinite(expected)){
+    const values=problem.choices.map(numericChoice);
+    if(values.some(value=>!Number.isFinite(value))) issues.push("Every choice must contain a numeric value.");
+    const matches=values.filter(value=>Math.abs(value-expected)<1e-6).length;
+    if(matches!==1) issues.push(`Exactly one choice must equal the deterministic answer (${expected}).`);
+    if(Number.isInteger(problem.correctIndex)&&problem.correctIndex>=0&&problem.correctIndex<4){
+      const selected=values[problem.correctIndex];
+      if(!Number.isFinite(selected)||Math.abs(selected-expected)>=1e-6) issues.push("correctIndex does not select the deterministic answer.");
+    }
+    const unit=String(problem.parameters?.answerUnit??"");
+    if(unit&&problem.choices.some(choice=>!String(choice).includes(unit))) issues.push("Every choice must include the answer unit.");
+  }
+  if(!/Figure\s+\d+/i.test(String(problem.prompt??""))) issues.push("Prompt must reference a numbered figure.");
+  const solution=String(problem.solution??"");
+  for(const unit of new Set([problem.parameters?.unitA,problem.parameters?.unitB,problem.parameters?.answerUnit].filter(Boolean))){
+    if(!solution.includes(unit)) issues.push(`Worked solution must preserve the unit ${unit}.`);
+  }
+  return {ok:issues.length===0,issues,expected};
+}
+
+function assertProblemReady(problem,label="Problem"){
+  const report=validateProblem(problem);
+  if(!report.ok) throw new Error(`${label} failed release verification: ${report.issues.join(" ")}`);
+  return report;
+}
+
 async function generateWithOpenAI(input) {
   if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not configured. Use Demo mode or add it to .env.");
   const instructions = `You design introductory mechanics assessments. Return one scientifically valid, diagram-led multiple-choice problem using the requested template. Use simple integer arithmetic. Every physical quantity in the solution must retain its unit. The deterministic verifier will recompute the answer. Parameter meanings: constant_velocity a=time, b=position, c=initial position; newton_second a=mass, b=force, c=friction force; horizontal_launch a=horizontal speed, b=height, c=g; inelastic_collision a=moving mass, b=initial speed, c=stationary mass. Make exactly four unique choices and set correctIndex accurately.`;
@@ -81,7 +143,9 @@ async function generateWithOpenAI(input) {
   if (!response.ok) throw new Error(data?.error?.message || `OpenAI API error ${response.status}`);
   const text = data.output_text || data.output?.flatMap(x => x.content || []).find(x => x.type === "output_text")?.text;
   if (!text) throw new Error("The model returned no structured problem.");
-  return { problem: JSON.parse(text), model: data.model || MODEL, responseId: data.id };
+  const problem=JSON.parse(text);
+  assertProblemReady(problem,"OpenAI-generated problem");
+  return { problem, model: data.model || MODEL, responseId: data.id };
 }
 
 async function jsonBody(req) {
@@ -91,10 +155,11 @@ async function jsonBody(req) {
 
 const server = http.createServer(async (req,res) => {
   try {
-    if (req.method === "GET" && req.url === "/api/status") return sendJson(res,200,{apiConfigured:Boolean(process.env.OPENAI_API_KEY),model:MODEL});
+    if (req.method === "GET" && req.url === "/api/status") return sendJson(res,200,{apiConfigured:Boolean(process.env.OPENAI_API_KEY),model:MODEL,version:VERSION});
     if (req.method === "POST" && req.url === "/api/generate") {
       const input=await jsonBody(req);
       const result=input.mode === "api" ? await generateWithOpenAI(input) : {problem:demoProblem(input.topic),model:"deterministic-demo",responseId:null};
+      assertProblemReady(result.problem,"Generated problem");
       return sendJson(res,200,result);
     }
     if (req.method === "POST" && req.url === "/api/generate-batch") {
@@ -104,6 +169,7 @@ const server = http.createServer(async (req,res) => {
         const topic=input.topic==="mixed"?topics[i%topics.length]:input.topic;
         const problem=input.mode==="api"?(await generateWithOpenAI({...input,topic,itemNumber:i+1})).problem:demoProblem(topic,i);
         problem.prompt=problem.prompt.replace(/Figure\s+1/i,`Figure ${i+1}`);
+        assertProblemReady(problem,`Question ${i+1}`);
         problems.push(problem);
       }
       return sendJson(res,200,{problems,model:input.mode==="api"?MODEL:"deterministic-demo"});
@@ -123,6 +189,9 @@ function sendJson(res,status,obj){res.writeHead(status,{"Content-Type":"applicat
 
 function csvCell(value){const s=String(value??"");return/[",\r\n]/.test(s)?`"${s.replaceAll('"','""')}"`:s;}
 function buildExportFiles(problems,figures){
+  if(!Array.isArray(problems)||problems.length===0) throw new Error("At least one verified problem is required for export.");
+  problems.forEach((problem,index)=>assertProblemReady(problem,`Question ${index+1}`));
+  if(!Array.isArray(figures)||figures.length!==problems.length) throw new Error("Every problem must have one synchronized figure.");
   const rows=[];
   problems.forEach((p,i)=>{rows.push(["NewQuestion","MC"]);rows.push(["QuestionText",`${i+1}. ${p.prompt} [${p.id}]`]);p.choices.forEach((choice,j)=>rows.push(["Option",j===p.correctIndex?100:0,choice]));});
   const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
@@ -140,4 +209,4 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   server.listen(PORT,()=>console.log(`FigureFirst Physics running at http://localhost:${PORT}`));
 }
 
-export { demoProblem, buildExportFiles, makeZip };
+export { demoProblem, validateProblem, buildExportFiles, makeZip };

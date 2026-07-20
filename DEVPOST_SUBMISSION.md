@@ -35,7 +35,7 @@ The central challenge was separating creative generation from scientific authori
 - SVG figures generated from the same parameters used by the solver.
 - Six visible release checks and a seeded-defect demonstration.
 - GPT-5.6 Structured Outputs integration plus a no-key demo mode.
-- Automated tests for every current template.
+- Automated release tests across 100 deterministic variants and negative verification cases.
 
 ## What we learned
 
@@ -48,6 +48,6 @@ Add optics, circuits, fluids, and rotational motion; export Brightspace QTI pack
 ## Required links before submission
 
 - Demo video: `[PUBLIC YOUTUBE URL]`
-- Repository: `[GITHUB URL]`
+- Repository: https://github.com/znamenski/figurefirst-physics
 - Live demo: `[OPTIONAL DEPLOYMENT URL]`
 - Codex `/feedback` Session ID: `[SESSION ID]`
