@@ -1,17 +1,15 @@
 # Reciprocal Addition Instructional Resources
 
-This directory contains the supplementary materials for the paper **Teaching reciprocal addition across introductory physics: a mechanism-first classroom routine**.
+This directory is the public project record for the paper **Teaching reciprocal addition across introductory physics: a mechanism-first classroom routine**.
 
 Repository page: https://github.com/znamenski/figurefirst-physics/tree/main/resources/reciprocal-addition
 
-## Files
+The journal submission package supplies the complete supplementary files: three Brightspace CSV question libraries, the revised numbered figure sheet, and Brightspace import instructions. This public record documents the organization and interpretation of those materials and will remain the stable repository location cited by the manuscript.
 
-- `Reciprocal-Addition-Formula-Literacy-Brightspace-50.csv` - 50 questions on equation reading, rearrangement, limiting cases, and dimensional checks.
-- `Reciprocal-Addition-Physical-Intuition-Brightspace-50.csv` - 50 contextual questions emphasizing physical meaning and short mental calculations.
-- `Reciprocal-Addition-Diagram-Based-Brightspace-50.csv` - 50 questions keyed to the numbered figure sheet.
-- `Reciprocal-Addition-Wordless-Figure-Sheet-50.html` - self-contained, printable figure sheet. Use the browser print command to save it as PDF if needed.
-- `Brightspace-Import-Instructions.md` - import and verification steps.
-- `Figure-Pair-Audit.md` - explanation and review of the 25 repeated odd-even figure pairs.
+## Current repository documents
+
+- `Figure-Pair-Audit.md` - item-by-item explanation of the 25 repeated odd-even figure pairs and the interpretation limits of the diagrams.
+- `README.md` - project description and stable citation location.
 
 ## Why the figures occur in pairs
 
