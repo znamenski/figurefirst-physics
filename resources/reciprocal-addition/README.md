@@ -6,12 +6,11 @@ Repository page: https://github.com/znamenski/figurefirst-physics/tree/main/reso
 
 The journal-hosted supplementary package contains the complete publication set: three Brightspace CSV question libraries, a platform-neutral 150-item CSV, a teacher guide, the numbered figure sheet, Brightspace import instructions, and a figure-pair audit.
 
-This GitHub record provides the platform-neutral text resources and documentation that can be viewed without a particular LMS. It is not described as a complete mirror of the journal-hosted archive because the publication figure sheet and formatted PDF files remain in the journal supplementary package.
+This GitHub record provides the teacher guide and figure-pair documentation that can be viewed without a particular LMS. It is not described as a complete mirror of the journal-hosted archive because the publication question banks, figure sheet, and formatted PDF files remain in the journal supplementary package.
 
 ## Current repository documents
 
 - `Teacher-Guide.md` - the revised four-question routine, worked example, tempting misuse, cumulative 50-minute core lesson, category-to-item map, and open-response prompts.
-- `Platform-Neutral-Question-Bank-150.csv` - all 150 multiple-choice questions in ordinary tabular columns with four options, answer key, teaching-category label, suggested use, and figure number where applicable.
 - `Figure-Pair-Audit.md` - item-by-item explanation of the 25 repeated odd-even figure pairs and the interpretation limits of the diagrams.
 - `README.md` - project description and stable citation location.
 
